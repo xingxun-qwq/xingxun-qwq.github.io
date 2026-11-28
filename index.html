@@ -149,6 +149,149 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
 
+        /* ===== 平行人格清单 ===== */
+        .section-note {
+            font-size: 0.85em;
+            color: #666;
+            margin: -4px 0 14px;
+        }
+
+        .persona-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .persona-card {
+            position: relative;
+            display: block;
+            overflow: hidden;
+            text-decoration: none;
+            color: #333;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            border-radius: 16px;
+            padding: 16px 16px 16px 20px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        /* 左侧色条，颜色由 --accent 控制 */
+        .persona-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--accent, #999);
+        }
+
+        .persona-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(31, 38, 135, 0.18);
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .persona-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .persona-tier {
+            flex-shrink: 0;
+            font-size: 0.72em;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #fff;
+            background: var(--accent, #999);
+            padding: 2px 8px;
+            border-radius: 8px;
+        }
+
+        .persona-name {
+            font-size: 1.02em;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: 0.5px;
+        }
+
+        .persona-tags {
+            display: inline-block;
+            font-size: 0.76em;
+            font-weight: 600;
+            color: var(--accent, #666);
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            padding: 2px 10px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .persona-desc {
+            font-size: 0.85em;
+            line-height: 1.6;
+            color: #4a4a4a;
+        }
+
+        /* 负向人格（−Ⅴ / Ⅵ）深色卡面 */
+        .persona-card.dark {
+            background: rgba(34, 28, 46, 0.6);
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .persona-card.dark:hover {
+            background: rgba(40, 33, 54, 0.76);
+            box-shadow: 0 10px 24px rgba(10, 6, 20, 0.35);
+        }
+
+        .persona-card.dark .persona-name { color: #f3eefb; }
+
+        .persona-card.dark .persona-tags {
+            color: #d9cff0;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .persona-card.dark .persona-desc { color: #c9c1dc; }
+
+        /* 底层负向声音 */
+        .shadow-voice {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: rgba(20, 14, 28, 0.62);
+            border: 1px dashed rgba(231, 60, 126, 0.6);
+            color: #f3c9dd;
+            font-size: 0.92em;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(231, 60, 126, 0.45);
+            animation: shadowBreath 4.5s ease-in-out infinite;
+        }
+
+        .shadow-voice .shadow-name {
+            flex-shrink: 0;
+            padding: 1px 10px;
+            border-radius: 8px;
+            background: rgba(231, 60, 126, 0.85);
+            color: #fff;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+            text-shadow: none;
+        }
+
+        @keyframes shadowBreath {
+            0%, 100% { opacity: 0.62; }
+            50% { opacity: 1; }
+        }
+
         /* 链接和按钮 */
         .links {
             display: flex;
@@ -181,6 +324,9 @@
             .header h1 {
                 font-size: 1.6em;
             }
+            .persona-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -190,7 +336,6 @@
         
         <!-- 1. 头部信息（修改这里换头像和名字） -->
         <div class="header">
-            <!-- 如果你有图片链接，可以把下面的 emoji 换成 <img src="图片链接" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"> -->
             <div class="avatar"><img src="abs.jpg" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"></div> 
             <h1>星寻</h1>
             <div class="tagline">✨ 星寻可爱捏，可爱捏星寻 ✨</div>
@@ -201,12 +346,12 @@
         <!-- 2. 关于我（修改这里写你的介绍） -->
         <div class="section">
             <h2>关于我</h2>
-          <p>
-    你好呀！我是星寻，一个绿色的杯子。<br>
-    <a href="https://www.hyacinthwiki.com/%E7%94%A8%E6%88%B7:%E6%98%9F%E5%AF%BB" target="_blank" rel="noopener noreferrer">
-        星寻可爱捏 <i class="fas fa-arrow-right"></i>
-    </a>
-</p>
+            <p>
+                你好呀！我是星寻，一个绿色的杯子。<br>
+                <a href="https://www.hyacinthwiki.com/%E7%94%A8%E6%88%B7:%E6%98%9F%E5%AF%BB" target="_blank" rel="noopener noreferrer">
+                    星寻可爱捏 →
+                </a>
+            </p>
         </div>
 
         <div class="divider"></div>
@@ -226,14 +371,91 @@
 
         <div class="divider"></div>
 
-        <!-- 4. 联系方式（修改链接和邮箱） -->
+        <!-- 4. 平行人格清单（把 href="#" 换成对应人格的链接即可） -->
+        <div class="section">
+            <h2>平行人格</h2>
+            <p class="section-note">六阶主线 · 与一个始终在底层的声音</p>
+
+            <div class="persona-grid">
+
+                <!-- +Ⅰ 理想 -->
+                <a class="persona-card" style="--accent:#4a90d9" href="#" rel="noopener noreferrer">
+                    <div class="persona-head">
+                        <span class="persona-tier">+Ⅰ</span>
+                        <span class="persona-name">冬野·星寻</span>
+                    </div>
+                    <div class="persona-tags">理想｜支柱 · 能源支持</div>
+                    <div class="persona-desc">理想主义、爱幻想，大多在独处时出现，偏向单向的精神寄托。</div>
+                </a>
+
+                <!-- +Ⅱ 理智 -->
+                <a class="persona-card" style="--accent:#2fb8a6" href="#" rel="noopener noreferrer">
+                    <div class="persona-head">
+                        <span class="persona-tier">+Ⅱ</span>
+                        <span class="persona-name">泷真·辰守</span>
+                    </div>
+                    <div class="persona-tags">理智｜安全 · 能力实升</div>
+                    <div class="persona-desc">理性主义，好学认真，约束负面人格，专注专一，擅长权衡。</div>
+                </a>
+
+                <!-- +Ⅲ 光源 -->
+                <a class="persona-card" style="--accent:#f0a63a" href="#" rel="noopener noreferrer">
+                    <div class="persona-head">
+                        <span class="persona-tier">+Ⅲ</span>
+                        <span class="persona-name">枫羽·绫银</span>
+                    </div>
+                    <div class="persona-tags">光源｜温暖 · 循环</div>
+                    <div class="persona-desc">活泼，愿意给他人提供情绪价值，擅长处理人际关系。</div>
+                </a>
+
+                <!-- +Ⅳ 颠倒 -->
+                <a class="persona-card" style="--accent:#e873b0" href="#" rel="noopener noreferrer">
+                    <div class="persona-head">
+                        <span class="persona-tier">+Ⅳ</span>
+                        <span class="persona-name">神楽坂·寻星</span>
+                    </div>
+                    <div class="persona-tags">颠倒｜渴爱 · 点燃未来</div>
+                    <div class="persona-desc">内受型，习惯舍己为人、主动奉献关爱，外表看起来积极，随时切换。</div>
+                </a>
+
+                <!-- −Ⅴ 黑化（深色） -->
+                <a class="persona-card dark" style="--accent:#8b7ae8" href="#" rel="noopener noreferrer">
+                    <div class="persona-head">
+                        <span class="persona-tier">−Ⅴ</span>
+                        <span class="persona-name">巡际·梭柒</span>
+                    </div>
+                    <div class="persona-tags">黑化｜解离 · 承受失去</div>
+                    <div class="persona-desc">现实主义，偏向极端虚无主义，习惯批判、冷眼旁观，擅长思辨。</div>
+                </a>
+
+                <!-- Ⅵ 堕落（深色） -->
+                <a class="persona-card dark" style="--accent:#c9566f" href="#" rel="noopener noreferrer">
+                    <div class="persona-head">
+                        <span class="persona-tier">Ⅵ</span>
+                        <span class="persona-name">霜坠·净鸠</span>
+                    </div>
+                    <div class="persona-tags">堕落｜重负 · 毁灭</div>
+                    <div class="persona-desc">厌世，寻求解脱，习惯宣泄。</div>
+                </a>
+
+            </div>
+
+            <!-- 底层负向声音 -->
+            <div class="shadow-voice">
+                <span class="shadow-name">寻</span>
+                <span>涩！一无是处！</span>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 5. 联系方式（修改链接和邮箱） -->
         <div class="section">
             <h2>找到我</h2>
             <p>如果你对我的项目感兴趣，或者只是想打个招呼，欢迎随时联系我！</p>
             <div class="links">
-                <!-- 把 href 里面的链接换成你自己的 -->
-                <a href="https://github.com/xingxun-qwq" target="_blank" class="link-btn">🐙 GitHub</a>
-                <a href="tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=3319451498" class="link-btn" class="link-btn">📧 加上QQ</a>
+                <a href="https://github.com/xingxun-qwq" target="_blank" rel="noopener noreferrer" class="link-btn">🐙 GitHub</a>
+                <a href="tencent://AddContact/?fromId=45&fromSubId=1&subcmd=all&uin=3319451498" class="link-btn">📧 加上QQ</a>
             </div>
         </div>
 

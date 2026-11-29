@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星寻 · 观星笔记</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --bg:#070b1a;
+    --ink:#e8ecf8;
+    --muted:#9aa6c8;
+    --red:#e05555;
+    --gold:#f2c169;
+    --line:rgba(232,236,248,.14);
+    --card:rgba(255,255,255,.05);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Noto Sans SC",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);
+    min-height:100vh;overflow-x:hidden;line-height:1.7;
+  }
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:40px 22px 80px}
+
+  header{text-align:center;padding:30px 0 10px}
+  .eyebrow{color:var(--muted);letter-spacing:.35em;font-size:13px;text-transform:uppercase}
+  h1{
+    font-family:"Noto Serif SC",serif;font-size:clamp(40px,8vw,64px);font-weight:900;
+    letter-spacing:.18em;margin:14px 0 6px;
+    background:linear-gradient(180deg,#fff,#9fb4e8);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .subtitle{color:var(--muted);font-size:15px}
+
+  /* 参宿四卡片 */
+  .hero{
+    margin:34px 0;border:1px solid var(--line);background:var(--card);
+    border-radius:22px;padding:34px 28px;
+    display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center;
+  }
+  .star-badge{
+    width:190px;height:190px;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#ff8a8a 0%,#c93b3b 38%,#7a1f2b 70%,#3a1220 100%);
+    box-shadow:0 0 60px rgba(224,85,85,.45),inset -18px -20px 50px rgba(0,0,0,.5);
+    position:relative;
+  }
+  .star-badge::after{
+    content:"";position:absolute;inset:-14px;border-radius:50%;
+    border:1px dashed rgba(224,85,85,.35);animation:spin 24s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero-info h2{font-family:"Noto Serif SC",serif;font-size:28px;margin-bottom:10px}
+  .hero-info p{color:var(--muted);font-size:15px;margin-bottom:16px}
+  .facts{display:flex;flex-wrap:wrap;gap:12px}
+  .fact{border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:rgba(255,255,255,.04)}
+  .fact .k{font-size:12px;color:var(--muted)}
+  .fact .v{font-size:17px;color:var(--gold);font-weight:600}
+  .note{margin-top:14px;font-size:13px;color:var(--muted);border-left:2px solid var(--red);padding-left:12px}
+
+  /* 等待倒计时 */
+  .countdown{
+    margin-top:18px;border:1px solid rgba(224,85,85,.3);border-radius:16px;
+    padding:18px;background:rgba(224,85,85,.06);
+  }
+  .countdown .cd-title{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .cd-nums{display:flex;flex-wrap:wrap;gap:12px}
+  .cd-cell{text-align:center;flex:1 1 60px}
+  .cd-cell .num{font-family:"Noto Serif SC",serif;font-size:26px;font-weight:700;color:var(--gold)}
+  .cd-cell .lab{font-size:12px;color:var(--muted)}
+
+  section{margin:46px 0}
+  .sec-title{
+    font-family:"Noto Serif SC",serif;font-size:22px;font-weight:700;letter-spacing:.12em;
+    display:flex;align-items:center;gap:12px;margin-bottom:20px;
+  }
+  .sec-title::before{content:"";width:26px;height:2px;background:var(--gold)}
+  .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .item{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px;transition:.25s}
+  .item:hover{transform:translateY(-4px);border-color:rgba(242,193,105,.45)}
+  .item .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);display:inline-block;margin-right:8px}
+  .item h3{font-size:16px;font-weight:500}
+  .item .en{color:var(--muted);font-size:12px;margin-top:4px}
+
+  /* 望远镜手绘 */
+  .scope-art{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  .scope-art svg{width:100%;height:auto;display:block}
+  .scope-caption{color:var(--muted);font-size:14px}
+
+  /* 步骤 */
+  .steps{display:grid;gap:16px}
+  .step{display:grid;grid-template-columns:64px 1fr;gap:18px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:22px}
+  .step .num{
+    width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+    font-family:"Noto Serif SC",serif;font-size:22px;font-weight:700;
+    background:linear-gradient(135deg,var(--gold),#b98a3a);color:#1a1405;
+  }
+  .step h3{font-size:18px;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:14px}
+  .loop{
+    margin-top:10px;display:inline-block;font-family:ui-monospace,monospace;
+    color:var(--red);border:1px dashed rgba(224,85,85,.4);border-radius:10px;padding:6px 12px;font-size:13px;
+  }
+
+  /* 打卡表单 */
+  .form-card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:26px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field input,.field select,.field textarea{
+    width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);padding:11px 13px;font-size:15px;font-family:inherit;outline:none;
+  }
+  .field textarea{resize:vertical;min-height:72px}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+  .field select option{background:#101736}
+  .btn{
+    background:linear-gradient(135deg,var(--gold),#b98a3a);color:#1a1405;border:none;
+    border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer;
+  }
+  .btn:active{transform:scale(.98)}
+  .stats{margin:18px 0 0;color:var(--muted);font-size:14px}
+  .stats b{color:var(--gold)}
+
+  /* 记录列表 */
+  .records{display:grid;gap:12px;margin-top:18px}
+  .record{
+    border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04);
+    padding:16px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;
+  }
+  .record .r-date{font-size:12px;color:var(--muted)}
+  .record .r-target{font-size:16px;font-weight:500;margin:2px 0}
+  .record .r-meta{font-size:13px;color:var(--muted)}
+  .record .r-note{font-size:14px;margin-top:4px;color:#c8d2ee}
+  .del{background:none;border:1px solid var(--line);color:var(--red);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .del:hover{border-color:var(--red)}
+  .empty{color:var(--muted);text-align:center;padding:26px 0;font-size:14px}
+
+  .quote{
+    margin:56px 0 0;text-align:center;border:1px solid var(--line);border-radius:22px;
+    padding:40px 24px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+  }
+  .quote .cn{font-family:"Noto Serif SC",serif;font-size:clamp(22px,4.5vw,32px);letter-spacing:.2em;margin-bottom:10px}
+  .quote .en{color:var(--muted);font-style:italic}
+  .quote .lone{margin-top:16px;color:var(--red);letter-spacing:.3em;font-size:14px}
+  footer{text-align:center;margin-top:50px;color:var(--muted);font-size:12px;letter-spacing:.2em}
+
+  @media(max-width:640px){
+    .wrap{padding:24px 16px 60px}
+    .hero{grid-template-columns:1fr;text-align:center;padding:24px 18px;margin:24px 0;gap:18px}
+    .star-badge{width:140px;height:140px}
+    .facts{justify-content:center}
+    .fact{flex:1 1 40%;text-align:center}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .item{padding:14px}
+    .step{grid-template-columns:1fr;padding:18px;gap:12px}
+    .step .num{width:44px;height:44px;font-size:18px}
+    .scope-art{grid-template-columns:1fr}
+    .form-row{grid-template-columns:1fr}
+    .quote{padding:28px 16px}
+    .item h3,.hero-info h2,.fact .v{overflow-wrap:break-word}
+  }
+  @media(max-width:380px){
+    .grid{grid-template-columns:1fr}
+    .fact{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">冬野·星寻 · Stargazer</div>
+    <h1>星寻</h1>
+    <p class="subtitle">从一本书、一台望远镜开始，走向浩瀚星河</p>
+  </header>
+
+  <!-- 参宿四 -->
+  <div class="hero">
+    <div class="star-badge" aria-hidden="true"></div>
+    <div class="hero-info">
+      <h2>参宿四 · Betelgeuse</h2>
+      <p>猎户座肩部的红超巨星，夜空中最明亮的红色恒星之一，也是备受关注的潜在超新星候选体。</p>
+      <div class="facts">
+        <div class="fact"><div class="k">距离</div><div class="v">650 光年</div></div>
+        <div class="fact"><div class="k">类型</div><div class="v">红超巨星</div></div>
+        <div class="fact"><div class="k">命运</div><div class="v">超新星爆发？</div></div>
+      </div>
+
+      <!-- 等待计时 -->
+      <div class="countdown">
+        <div class="cd-title">⏳ 超新星等待计时 · 爆发时刻尚不可预测，以下为自 2024 年 2 月 18 日起累计的等待时长</div>
+        <div class="cd-nums" id="cdNums">
+          <div class="cd-cell"><div class="num" id="cdD">0</div><div class="lab">天</div></div>
+          <div class="cd-cell"><div class="num" id="cdH">0</div><div class="lab">时</div></div>
+          <div class="cd-cell"><div class="num" id="cdM">0</div><div class="lab">分</div></div>
+          <div class="cd-cell"><div class="num" id="cdS">0</div><div class="lab">秒</div></div>
+        </div>
+      </div>
+
+      <div class="note">距离超新星爆发还剩多少天？——这是写给未来自己的一个问号。</div>
+    </div>
+  </div>
+
+  <!-- 可观察性 -->
+  <section>
+    <div class="sec-title">可观察性 · 可以仰望的目标</div>
+    <div class="grid">
+      <div class="item"><h3><span class="dot"></span>月亮</h3><div class="en">Moon</div></div>
+      <div class="item"><h3><span class="dot"></span>双子座流星雨</h3><div class="en">Geminids</div></div>
+      <div class="item"><h3><span class="dot"></span>参宿四</h3><div class="en">Betelgeuse</div></div>
+      <div class="item"><h3><span class="dot"></span>太阳系的其他行星</h3><div class="en">Planets</div></div>
+      <div class="item"><h3><span class="dot"></span>北斗七星</h3><div class="en">Big Dipper</div></div>
+      <div class="item"><h3><span class="dot"></span>星座</h3><div class="en">Constellations</div></div>
+      <div class="item"><h3><span class="dot"></span>国际空间站（卫星）</h3><div class="en">ISS / Satellites</div></div>
+      <div class="item"><h3><span class="dot"></span>各种各样的天体和物质</h3><div class="en">Celestial bodies & matter</div></div>
+    </div>
+  </section>
+
+  <!-- 手绘望远镜 -->
+  <section>
+    <div class="sec-title">我的望远镜 · 手绘记录</div>
+    <div class="scope-art">
+      <svg viewBox="0 0 220 200" role="img" aria-label="手绘望远镜">
+        <g fill="none" stroke="#d8b98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <!-- 镜筒 -->
+          <g transform="rotate(-12 110 90)">
+            <rect x="45" y="72" width="120" height="36" rx="9" fill="rgba(216,185,138,.12)"/>
+            <rect x="30" y="80" width="18" height="20" rx="4"/>
+            <ellipse cx="165" cy="90" rx="7" ry="18" fill="rgba(216,185,138,.15)"/>
+          </g>
+          <!-- 支架转轴 -->
+          <circle cx="100" cy="112" r="6" fill="rgba(216,185,138,.2)"/>
+          <!-- 三脚架 -->
+          <path d="M100 118 L62 186"/>
+          <path d="M100 118 L100 190"/>
+          <path d="M100 118 L138 186"/>
+          <!-- 手绘点缀小星 -->
+          <path d="M40 40 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" stroke="#f2c169"/>
+          <path d="M180 50 l1.5 4.5 4.5 1.5 -4.5 1.5 -1.5 4.5 -1.5 -4.5 -4.5 -1.5 4.5 -1.5 z" stroke="#f2c169"/>
+        </g>
+      </svg>
+      <div class="scope-caption">
+        一架架在三脚架上的小镜筒，对准月亮、流星与遥远的红超巨星。<br><br>
+        新手阶段不必追求大口径：能稳定架起、看得清月亮环形山和亮行星，就是好望远镜。
+      </div>
+    </div>
+  </section>
+
+  <!-- 观测打卡 -->
+  <section>
+    <div class="sec-title">观测打卡 · 留下每一次仰望</div>
+    <div class="form-card">
+      <form id="checkForm">
+        <div class="form-row">
+          <div class="field">
+            <label for="fTime">观测时间</label>
+            <input type="datetime-local" id="fTime" required>
+          </div>
+          <div class="field">
+            <label for="fTarget">观测目标 *</label>
+            <input type="text" id="fTarget" placeholder="如：月亮 / 猎户座 / 参宿四" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="fWeather">天气 / 能见度</label>
+            <select id="fWeather">
+              <option>晴朗通透</option>
+              <option>薄云</option>
+              <option>多云</option>
+              <option>阴天</option>
+              <option>有月光干扰</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fNote">备注 / 所见</label>
+            <textarea id="fNote" placeholder="记录亮度、颜色、惊喜发现……"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn">保存这次观测</button>
+      </form>
+
+      <p class="stats">已累计打卡 <b id="recCount">0</b> 次 · 记录保存在本机浏览器</p>
+      <div class="records" id="recList"></div>
+    </div>
+  </section>
+
+  <!-- 步骤 -->
+  <section>
+    <div class="sec-title">入门步骤 · 成为星选手</div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <div>
+          <h3>书 / 视频学习知识</h3>
+          <p>先认识星座、星等、观测条件与基础天文常识，建立自己的星图框架。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div>
+          <h3>选购初级望远镜</h3>
+          <p>根据观测目标（行星、深空、流星雨）选择适合新手的入门级双筒或小口径望远镜。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <div>
+          <h3>实践，学习，提升</h3>
+          <p>在真实的观测中反复练习、复盘、改进，让经验与设备一起成长。</p>
+          <span class="loop">while True: 实践 → 学习 → 提升 ↺</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <div>
+          <h3>成为星选手</h3>
+          <p>从仰望星空的人，变成能辨认、能记录、能讲出每一颗星故事的追星者。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="quote">
+    <div class="cn">浩瀚星河，你在何方？</div>
+    <div class="en">Where are you now?</div>
+    <div class="lone">注 定 孤 独</div>
+  </div>
+
+  <footer>STARGAZER NOTES · MADE UNDER THE NIGHT SKY</footer>
+</div>
+
+<script>
+  /* ===== 星空画布 ===== */
+  const cv = document.getElementById('stars');
+  const ctx = cv.getContext('2d');
+  let stars = [];
+  function resize(){
+    cv.width = innerWidth; cv.height = innerHeight;
+    const n = Math.min(180, Math.floor(innerWidth * innerHeight / 9000));
+    stars = Array.from({length:n}, () => ({
+      x:Math.random()*cv.width, y:Math.random()*cv.height,
+      r:Math.random()*1.4+.3, p:Math.random()*Math.PI*2, s:.008+Math.random()*.02
+    }));
+  }
+  resize(); addEventListener('resize', resize);
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(const st of stars){
+      st.p += st.s;
+      const a = .35 + Math.abs(Math.sin(st.p))*.6;
+      ctx.beginPath(); ctx.arc(st.x,st.y,st.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(232,236,248,${a})`; ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  /* ===== 等待计时（自 2024-02-18 起累计） ===== */
+  const startTime = new Date(2024, 1, 18, 0, 0, 0).getTime();
+  const cdD=document.getElementById('cdD'), cdH=document.getElementById('cdH'),
+        cdM=document.getElementById('cdM'), cdS=document.getElementById('cdS');
+  function pad(n){return String(n).padStart(2,'0')}
+  function tickCountdown(){
+    const el = Date.now() - startTime;
+    const d = Math.floor(el/86400000);
+    const h = Math.floor(el%86400000/3600000);
+    const m = Math.floor(el%3600000/60000);
+    const s = Math.floor(el%60000/1000);
+    cdD.textContent=d; cdH.textContent=pad(h); cdM.textContent=pad(m); cdS.textContent=pad(s);
+  }
+  tickCountdown(); setInterval(tickCountdown,1000);
+
+  /* ===== 观测打卡（localStorage） ===== */
+  const LS_KEY = 'stargazer_records';
+  const form = document.getElementById('checkForm');
+  const list = document.getElementById('recList');
+  const countEl = document.getElementById('recCount');
+  const fTime = document.getElementById('fTime');
+
+  function nowLocal(){
+    const d = new Date();
+    d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+    return d.toISOString().slice(0,16);
+  }
+  fTime.value = nowLocal();
+
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+    catch(e){ return []; }
+  }
+  function save(arr){ localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+
+  function render(){
+    const arr = load();
+    countEl.textContent = arr.length;
+    list.innerHTML = '';
+    if(!arr.length){
+      list.innerHTML = '<div class="empty">还没有观测记录，打完第一次卡吧 ✦</div>';
+      return;
+    }
+    arr.forEach((r, i) => {
+      const card = document.createElement('div');
+      card.className = 'record';
+      const date = new Date(r.time).toLocaleString('zh-CN',{hour12:false});
+      card.innerHTML = `
+        <div>
+          <div class="r-date">${date}</div>
+          <div class="r-target">${escapeHtml(r.target)}</div>
+          <div class="r-meta">天气 / 能见度：${escapeHtml(r.weather)}</div>
+          ${r.note?`<div class="r-note">${escapeHtml(r.note)}</div>`:''}
+        </div>
+        <button class="del" data-i="${i}">删除</button>`;
+      card.querySelector('.del').addEventListener('click', () => {
+        const cur = load(); cur.splice(i,1); save(cur); render();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const rec = {
+      time: fTime.value,
+      target: document.getElementById('fTarget').value.trim(),
+      weather: document.getElementById('fWeather').value,
+      note: document.getElementById('fNote').value.trim()
+    };
+    const arr = load(); arr.unshift(rec); save(arr); render();
+    form.reset(); fTime.value = nowLocal();
+  });
+
+  render();
+</script>
+</body>
+</html>

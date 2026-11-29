@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>星寻 · 观星笔记</title>
+<title>星寻 · 参宿四</title>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
   :root{
@@ -23,6 +23,15 @@
     min-height:100vh;overflow-x:hidden;line-height:1.7;
   }
   #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .home-back{
+    position:fixed;top:18px;left:18px;z-index:10;
+    display:inline-flex;align-items:center;gap:6px;
+    color:var(--gold);text-decoration:none;font-size:14px;
+    border:1px solid var(--line);border-radius:12px;
+    background:rgba(13,20,48,.7);padding:8px 14px;backdrop-filter:blur(6px);
+    transition:.2s;
+  }
+  .home-back:hover{border-color:var(--gold);background:rgba(242,193,105,.12)}
   .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:40px 22px 80px}
 
   header{text-align:center;padding:30px 0 10px}
@@ -172,11 +181,13 @@
 <body>
 <canvas id="stars"></canvas>
 
+<a class="home-back" href="https://xingxun-qwq.github.io/" target="_blank" rel="noopener">← 返回首页</a>
+
 <div class="wrap">
   <header>
     <div class="eyebrow">冬野·星寻 · Stargazer</div>
     <h1>星寻</h1>
-    <p class="subtitle">从一本书、一台望远镜开始，走向浩瀚星河</p>
+    <p class="subtitle">星尋の昔からの願いは、あの遠いアルデバランに飛ぶことだ</p>
   </header>
 
   <!-- 参宿四 -->
@@ -247,6 +258,7 @@
       <div class="scope-caption">
         一架架在三脚架上的小镜筒，对准月亮、流星与遥远的红超巨星。<br><br>
         新手阶段不必追求大口径：能稳定架起、看得清月亮环形山和亮行星，就是好望远镜。
+        推荐：星特朗eq80
       </div>
     </div>
   </section>
